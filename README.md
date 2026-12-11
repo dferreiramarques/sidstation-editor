@@ -69,6 +69,10 @@ If this editor is useful to you, you can [buy me a coffee on Ko-fi](https://ko-f
 
 Not affiliated with or endorsed by Elektron. SidStation is a trademark of Elektron Music Machines AB. Use at your own risk and keep backups of your patches.
 
+## Privacy
+
+Nothing you create is sent to a server: your data stays in your browser. Privacy policy: <https://dferreiramarques.github.io/sidstation-editor/privacy.html>
+
 ## License
 
 <!-- Choose a license, e.g. MIT, and add a LICENSE file. -->
