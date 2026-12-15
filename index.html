@@ -50,6 +50,7 @@ button,select,input{font:inherit;color:inherit}
 .btn.small{min-height:28px;padding:0 7px}
 .btn.warn{color:var(--warn);border-color:var(--warn)}
 .btn.warn:hover{background:var(--warn);color:var(--screen)}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .btn:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:inherit}
 select{border:0;border-bottom:2px dotted var(--line);background:var(--screen);color:var(--dim);padding:0 2px;min-height:28px;text-transform:uppercase;cursor:pointer}
 select:hover{color:var(--ink)}
@@ -368,6 +369,7 @@ pre.mon{max-height:150px;font-size:17px}
         <button class="btn" id="undo" disabled>Undo</button>
         <button class="btn" id="loadSyx">Open .syx</button>
         <button class="btn" id="saveSyx">Save patch .syx</button>
+        <a class="btn" href="privacy.html" data-privacy-link>Privacy</a>
         <input type="file" id="file" accept=".syx,.SYX,application/octet-stream" hidden>
       </div>
     </div>
@@ -1391,6 +1393,5 @@ function init() {
 init();
 
 </script>
-<p style="margin:24px auto;padding:0 16px;text-align:center;font-size:13px;opacity:.75"><a href="privacy.html" data-privacy-link style="color:inherit">Privacy</a></p>
 </body>
 </html>
