@@ -369,6 +369,7 @@ pre.mon{max-height:150px;font-size:17px}
         <button class="btn" id="undo" disabled>Undo</button>
         <button class="btn" id="loadSyx">Open .syx</button>
         <button class="btn" id="saveSyx">Save patch .syx</button>
+        <a class="btn" id="offline" href="index.html" download="sidstation-editor.html" title="Download a single-file copy of the editor that works without internet">Download offline</a>
         <a class="btn" href="privacy.html" data-privacy-link>Privacy</a>
         <input type="file" id="file" accept=".syx,.SYX,application/octet-stream" hidden>
       </div>
@@ -1346,11 +1347,41 @@ function selectTab(name) {
   document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'tab-' + name);
   if (name === 'setup') { const m = $('#mon'); if (m) m.textContent = monLines.join('\n'); showLearned(); }
 }
+/* ===== offline copy: one HTML file with the fonts inlined ===== */
+const SITE = 'https://dferreiramarques.github.io/sidstation-editor/';
+const toDataUrl = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+async function buildOffline() {
+  let html = await (await fetch(location.href.split('#')[0], { cache: 'no-cache' })).text();
+  const link = html.match(/<link href="(https:\/\/fonts\.googleapis\.com\/[^"]+)" rel="stylesheet">/);
+  if (link) {
+    let css = await (await fetch(link[1].replace(/&amp;/g, '&'))).text();
+    const urls = [...new Set(css.match(/https:\/\/fonts\.gstatic\.com\/[^)'"]+/g) || [])];
+    for (const u of urls) css = css.split(u).join(await toDataUrl(await (await fetch(u)).blob()));
+    html = html.replace(/<link rel="preconnect"[^>]*>\n?/g, '').replace(link[0], '<style>\n' + css + '</style>');
+  }
+  return html
+    .replace(/\s*<a class="btn" id="offline"[^>]*>[^<]*<\/a>/, '')
+    .replace('href="privacy.html"', 'href="' + SITE + 'privacy.html" target="_blank" rel="noopener"');
+}
+function bindOffline() {
+  const a = $('#offline');
+  if (location.protocol === 'file:') { a.remove(); return; }
+  a.onclick = async e => {
+    e.preventDefault(); toast('Preparing offline copy…');
+    try {
+      const url = URL.createObjectURL(new Blob([await buildOffline()], { type: 'text/html' }));
+      const d = el('a', { href: url, download: 'sidstation-editor.html' }); document.body.append(d); d.click(); d.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      toast('Saved sidstation-editor.html: open it in Chrome or Edge, no internet needed');
+    } catch { toast('Could not build the offline copy; check your connection and try again'); }
+  };
+}
+
 function init() {
   const saved = restore();
   if (!saved) initPatch(patch);
   wantIn = saved?.inName || ''; wantOut = saved?.outName || '';
-  buildOsc(); buildFilter(); buildLfo(); buildPatch(); buildSetup();
+  bindOffline(); buildOsc(); buildFilter(); buildLfo(); buildPatch(); buildSetup();
   $('#chSel').value = cfg.ch; $('#chSel').onchange = e => { cfg.ch = +e.target.value; saveSoon(); };
   Object.keys(TEMPLATES).forEach(n => $('#tpl').append(el('option', { value: n }, n)));
   $('#tpl').onchange = e => { if (e.target.value) loadTemplate(e.target.value); e.target.value = ''; };
